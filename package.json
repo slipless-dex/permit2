@@ -1,0 +1,31 @@
+{
+  "name": "@slipless/permit2",
+  "version": "0.1.0",
+  "description": "EIP-712 signed token allowances and one-shot transfers. Slipless port of Permit2.",
+  "license": "MIT",
+  "author": "Slipless Labs",
+  "homepage": "https://slipless.xyz",
+  "repository": { "type": "git", "url": "git+https://github.com/slipless-dex/permit2.git" },
+  "type": "module",
+  "main": "./ts/dist/index.cjs",
+  "module": "./ts/dist/index.js",
+  "types": "./ts/dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./ts/dist/index.d.ts",
+      "import": "./ts/dist/index.js",
+      "require": "./ts/dist/index.cjs"
+    },
+    "./artifacts/*": "./out/*"
+  },
+  "files": ["src", "ts/src", "ts/dist", "foundry.toml", "remappings.txt", "README.md", "LICENSE"],
+  "scripts": {
+    "build:contracts": "forge build",
+    "test:contracts": "forge test -vv",
+    "build:ts": "cd ts && tsup",
+    "build": "npm run build:contracts && npm run build:ts",
+    "test": "forge test"
+  },
+  "dependencies": { "viem": "^2.21.0" },
+  "devDependencies": { "tsup": "^8.3.0", "typescript": "^5.6.2", "vitest": "^2.1.2" }
+}
