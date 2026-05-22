@@ -6,15 +6,6 @@ import {SignatureChecker} from "@openzeppelin/contracts/utils/cryptography/Signa
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
-/**
- * @title Permit2
- * @notice Signed-message token allowances. A user signs a `PermitTransferFrom`
- *         message and any contract can pull that exact amount once. Removes
- *         the per-token approve dance entirely for one-shot flows.
- *
- *         Domain separator is per-chain (EIP712 base) so signatures are
- *         not replayable across chains.
- */
 contract Permit2 is EIP712 {
     using SafeERC20 for IERC20;
 
@@ -43,14 +34,13 @@ contract Permit2 is EIP712 {
         uint256 deadline;
     }
 
-    /// @dev owner → bitmap word index → bitmap of consumed nonces.
+    // owner => nonce-word index => bitmap of consumed nonces
     mapping(address => mapping(uint256 => uint256)) public nonceBitmap;
 
     event UnorderedNonceInvalidated(address indexed owner, uint256 word, uint256 mask);
 
     constructor() EIP712("Slipless Permit2", "1") {}
 
-    /// @notice Pull `requestedAmount` of the permitted token from `owner` to `to`.
     function permitTransferFrom(
         PermitTransferFrom calldata permit,
         address owner,
@@ -71,14 +61,10 @@ contract Permit2 is EIP712 {
         IERC20(permit.permitted.token).safeTransferFrom(owner, to, requestedAmount);
     }
 
-    /// @notice Self-service nonce invalidation; owners use this to revoke
-    ///         outstanding signed messages without spending gas per signature.
     function invalidateUnorderedNonces(uint256 word, uint256 mask) external {
         nonceBitmap[msg.sender][word] |= mask;
         emit UnorderedNonceInvalidated(msg.sender, word, mask);
     }
-
-    /* -------------------------------------------------------------------- */
 
     function _hashPermit(PermitTransferFrom calldata permit) internal pure returns (bytes32) {
         bytes32 permittedHash = keccak256(abi.encode(

@@ -1,7 +1,3 @@
-/**
- * TS helpers for signing Slipless Permit2 messages.
- */
-
 import {
   type Address,
   type Hex,
@@ -27,15 +23,15 @@ export const PERMIT_TRANSFER_FROM_TYPES = {
 } as const;
 
 export interface DomainCtx {
-  chainId: number;
-  permit2Contract: Address;
+  readonly chainId: number;
+  readonly permit2Contract: Address;
 }
 
 export interface PermitTransferFrom {
-  permitted: { token: Address; amount: bigint };
-  spender: Address;
-  nonce: bigint;
-  deadline: bigint;
+  readonly permitted: { token: Address; amount: bigint };
+  readonly spender: Address;
+  readonly nonce: bigint;
+  readonly deadline: bigint;
 }
 
 export function buildDomain(ctx: DomainCtx): TypedDataDomain {
@@ -72,11 +68,6 @@ export async function signPermit(
   });
 }
 
-/**
- * Pack a unique nonce. Permit2 uses 256-bit unordered nonces — set bit `i`
- * in word `i >> 8` of the maker's bitmap. Use a randomly-derived nonce per
- * permit so cancellations are surgical.
- */
 export function randomNonce(): bigint {
   let n = 0n;
   for (let i = 0; i < 8; i++) {
